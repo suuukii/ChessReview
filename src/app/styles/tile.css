@@ -7,6 +7,34 @@
   position: relative;
 }
 
+.tile-coordinate {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  z-index: 2;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tile-coordinate-on-white {
+  color: var(--black-tile-color);
+}
+
+.tile-coordinate-on-black {
+  color: var(--white-tile-color);
+}
+
+.tile-coordinate-bottom-right {
+  top: auto;
+  right: 5px;
+  bottom: 4px;
+  left: auto;
+}
+
 .tile img {
   width: var(--piece-size);
 }

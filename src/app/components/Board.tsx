@@ -382,6 +382,10 @@ export default function Board({
       const isSelected    = !!selectedPiece && boardPosition.isSamePosition(grabPosition);
       const pieceIcon     = getPieceIcon(piece);
       const moveClassification = getMoveClassificationForTile(boardPosition);
+      const rankLabel = j === horizontalIndexes[0] ? VERTICAL_AXIS[i] : "";
+      const fileLabel = i === verticalIndexes[verticalIndexes.length - 1]
+        ? HORIZONTAL_AXIS[j]
+        : "";
 
       board.push(
         <Tile
@@ -398,6 +402,8 @@ export default function Board({
           lastMoveTo={!!displayedLastMove && boardPosition.isSamePosition(displayedLastMove.to)}
           pieceIcon={pieceIcon}
           moveClassification={moveClassification}
+          fileCoordinate={fileLabel || undefined}
+          rankCoordinate={rankLabel || undefined}
         />,
       );
     }

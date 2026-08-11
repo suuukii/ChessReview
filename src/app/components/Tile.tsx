@@ -17,6 +17,8 @@ interface Props {
   lastMoveTo?: boolean;
   pieceIcon?: string;
   moveClassification?: MoveClassification;
+  fileCoordinate?: string;
+  rankCoordinate?: string;
 }
 
 export default function Tile({
@@ -32,6 +34,8 @@ export default function Tile({
   lastMoveTo,
   pieceIcon,
   moveClassification,
+  fileCoordinate,
+  rankCoordinate,
 }: Props) {
   const classificationClass =
     moveClassification !== undefined
@@ -55,9 +59,35 @@ export default function Tile({
     .join(" ");
 
   const isAnimating = translateX !== 0 || translateY !== 0;
+  const coordinateColorClass = number % 2 === 0
+    ? "tile-coordinate-on-black"
+    : "tile-coordinate-on-white";
 
   return (
     <div className={className}>
+      {fileCoordinate && (
+        <span
+          className={[
+            "tile-coordinate",
+            "tile-coordinate-bottom-right",
+            coordinateColorClass,
+          ].join(" ")}
+          aria-hidden="true"
+        >
+          {fileCoordinate}
+        </span>
+      )}
+      {rankCoordinate && (
+        <span
+          className={[
+            "tile-coordinate",
+            coordinateColorClass,
+          ].join(" ")}
+          aria-hidden="true"
+        >
+          {rankCoordinate}
+        </span>
+      )}
       {image && (
         <>
           <div
