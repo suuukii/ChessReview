@@ -76,7 +76,7 @@ export default function Board({
   const [promotionPawn, setPromotionPawn]     = useState<Piece | null>(null);
   const [hoverPosition, setHoverPosition]     = useState<Position | null>(null);
   const [animatingPieces, setAnimatingPieces] = useState<PieceAnimation[]>([]);
-  const [boardOffset, setBoardOffset]         = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+  const [boardOffset, setBoardOffset]         = useState<{ left: number; top: number; tileSize: number }>({ left: 0, top: 0, tileSize: GRID_SIZE });
 
   const chessBoardRef    = useRef<HTMLDivElement>(null);
   const activePieceRef   = useRef<HTMLElement | null>(null);
@@ -86,9 +86,11 @@ export default function Board({
 
   useEffect(() => {
     if (promotionPawn && chessBoardRef.current) {
+      const rect = chessBoardRef.current.getBoundingClientRect();
       setBoardOffset({
-        left: chessBoardRef.current.offsetLeft,
-        top:  chessBoardRef.current.offsetTop,
+        left: rect.left,
+        top: rect.top,
+        tileSize: rect.width / 8,
       });
     }
   }, [promotionPawn]);
@@ -115,11 +117,16 @@ export default function Board({
     setHoverPosition(null);
   }
 
+  function getTileSize(): number {
+    return (chessBoardRef.current?.getBoundingClientRect().width ?? GRID_SIZE * 8) / 8;
+  }
+
   function getBoardCoords(clientX: number, clientY: number): Position {
     const chessBoard = chessBoardRef.current!;
     const rect = chessBoard.getBoundingClientRect();
-    const visualX = Math.floor((clientX - rect.left) / GRID_SIZE);
-    const visualY = Math.floor((clientY - rect.top) / GRID_SIZE);
+    const tileSize = rect.width / 8;
+    const visualX = Math.floor((clientX - rect.left) / tileSize);
+    const visualY = Math.floor((clientY - rect.top) / tileSize);
 
     if (flipped) {
       return new Position(7 - visualX, visualY);
@@ -160,7 +167,7 @@ export default function Board({
     setHoverPosition(null);
   }
 
-  function grabPiece(e: React.MouseEvent): void {
+  function grabPiece(e: React.PointerEvent): void {
   if (promotionPawn) return;
   e.preventDefault();
 
@@ -186,13 +193,14 @@ export default function Board({
   const tileRect = element.parentElement!.getBoundingClientRect();
 
   element.style.position = "absolute";
-  element.style.left     = `${e.clientX - tileRect.left - GRID_SIZE / 2}px`;
-  element.style.top      = `${e.clientY - tileRect.top  - GRID_SIZE / 2}px`;
+  const tileSize = getTileSize();
+  element.style.left     = `${e.clientX - tileRect.left - tileSize / 2}px`;
+  element.style.top      = `${e.clientY - tileRect.top  - tileSize / 2}px`;
   element.style.zIndex = "1000";
   activePieceRef.current = element;
 }
 
- function movePiece(e: React.MouseEvent): void {
+ function movePiece(e: React.PointerEvent): void {
   e.preventDefault();
   const activePiece = activePieceRef.current;
   const chessBoard  = chessBoardRef.current;
@@ -203,13 +211,14 @@ export default function Board({
   const tileRect  = activePiece.parentElement!.getBoundingClientRect();
   const boardRect = chessBoard.getBoundingClientRect();
 
-  const x = e.clientX - tileRect.left - GRID_SIZE / 2;
-  const y = e.clientY - tileRect.top  - GRID_SIZE / 2;
+  const tileSize = getTileSize();
+  const x = e.clientX - tileRect.left - tileSize / 2;
+  const y = e.clientY - tileRect.top  - tileSize / 2;
 
-  const minX = boardRect.left - tileRect.left - GRID_SIZE / 2;
-  const minY = boardRect.top  - tileRect.top  - GRID_SIZE / 2;
-  const maxX = boardRect.right  - tileRect.left - GRID_SIZE / 2;
-  const maxY = boardRect.bottom - tileRect.top  - GRID_SIZE / 2;
+  const minX = boardRect.left - tileRect.left - tileSize / 2;
+  const minY = boardRect.top  - tileRect.top  - tileSize / 2;
+  const maxX = boardRect.right  - tileRect.left - tileSize / 2;
+  const maxY = boardRect.bottom - tileRect.top  - tileSize / 2;
 
   activePiece.style.left = `${Math.min(Math.max(x, minX), maxX)}px`;
   activePiece.style.top  = `${Math.min(Math.max(y, minY), maxY)}px`;
@@ -217,7 +226,7 @@ export default function Board({
   setHoverPosition(getBoardCoords(e.clientX, e.clientY));
 }
 
-  function dropPiece(e: React.MouseEvent): void {
+  function dropPiece(e: React.PointerEvent): void {
     e.preventDefault();
     if (promotionPawn) return;
 
@@ -349,12 +358,12 @@ export default function Board({
       : 7 - promotionPawn.position.y
     : 0;
   const promotionBoxLeft = promotionPawn
-    ? promotionVisualX * GRID_SIZE + boardOffset.left
+    ? promotionVisualX * boardOffset.tileSize + boardOffset.left
     : 0;
   const promotionBoxTop = promotionPawn
     ? boardOffset.top +
       (promotionVisualY <= 3 ? promotionVisualY : promotionVisualY - 3) *
-        GRID_SIZE
+        boardOffset.tileSize
     : 0;
 
   const board = [];
@@ -393,8 +402,8 @@ export default function Board({
           number={j + i + 2}
           image={piece?.image}
           hint={hint}
-          translateX={isAnimating ? animation!.translateX * (flipped ? -1 : 1) : 0}
-          translateY={isAnimating ? animation!.translateY * (flipped ? -1 : 1) : 0}
+          translateX={isAnimating ? (animation!.translateX / GRID_SIZE) * (flipped ? -1 : 1) : 0}
+          translateY={isAnimating ? (animation!.translateY / GRID_SIZE) * (flipped ? -1 : 1) : 0}
           animationVariant={animation?.variant}
           hovered={!!hoverPosition && hoverPosition.isSamePosition(boardPosition)}
           selected={isSelected}
@@ -413,9 +422,10 @@ export default function Board({
     <div
       className="board"
       ref={chessBoardRef}
-      onMouseDown={grabPiece}
-      onMouseMove={movePiece}
-      onMouseUp={dropPiece}
+      onPointerDown={grabPiece}
+      onPointerMove={movePiece}
+      onPointerUp={dropPiece}
+      onPointerCancel={resetActivePiece}
       onDragStart={(e) => e.preventDefault()}
     >
       <PawnPromotionBox

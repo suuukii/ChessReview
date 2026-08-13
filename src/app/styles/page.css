@@ -1,10 +1,14 @@
 @import './constants.css';
 
 body {
+    margin: 0;
     background-color: var(--bg-color);
 }
 
 .App {
     display: grid;
     place-content: center;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: clamp(0.75rem, 2vw, 2rem);
 }

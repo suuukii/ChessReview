@@ -94,7 +94,7 @@ export default function Tile({
             draggable={false}
             style={{
               backgroundImage: `url(${image})`,
-              transform: `translate(${translateX}px, ${translateY}px)`,
+              transform: `translate(calc(${translateX} * var(--tile-size)), calc(${translateY} * var(--tile-size)))`,
               zIndex: isAnimating ? 1000 : 10,
               transition: isAnimating ? "transform 0.15s ease-in-out" : "none"
             }}

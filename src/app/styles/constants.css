@@ -1,6 +1,6 @@
 :root {
-    --board-size : 800px;
-    --tile-size : 100px;
+    --board-size: min(800px, calc(100vw - 10rem));
+    --tile-size: calc(var(--board-size) / 8);
     --piece-size: 100%;
     --white-tile-color : #ccdadf;
     --black-tile-color : #7194a9;
@@ -16,6 +16,6 @@
 
 @media all and (max-width : 450px) {
     :root {
-        --tile-size : 50px;
+        --board-size: calc(100vw - 5rem);
     }
 }

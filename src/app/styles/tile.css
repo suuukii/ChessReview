@@ -13,7 +13,7 @@
   left: 5px;
   z-index: 2;
   font-family: Arial, sans-serif;
-  font-size: 20px;
+  font-size: clamp(11px, calc(var(--tile-size) * 0.2), 20px);
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
@@ -69,10 +69,10 @@
 
 .tile .chess-piece-status-icon {
   position: absolute;
-  right: -10px;
-  top: -10px;
-  width: 43px;
-  height: 43px;
+  right: calc(var(--tile-size) * -0.1);
+  top: calc(var(--tile-size) * -0.1);
+  width: calc(var(--tile-size) * 0.43);
+  height: calc(var(--tile-size) * 0.43);
   z-index: 120;
   pointer-events: none;
   user-select: none;
@@ -98,8 +98,8 @@
 
 .tile-hint:not(.chess-piece-tile)::before {
   content: "";
-  width: 30px;
-  height: 30px;
+  width: calc(var(--tile-size) * 0.3);
+  height: calc(var(--tile-size) * 0.3);
   background-color: var(--hint-tile-color);
   border-radius: 50%;
 }
@@ -107,9 +107,9 @@
 .tile-hint.chess-piece-tile::before {
   position: absolute;
   content: "";
-  width: 85.6px;
-  height: 85.6px;
-  border: 7.2px solid var(--hint-tile-color);
+  width: calc(var(--tile-size) * 0.856);
+  height: calc(var(--tile-size) * 0.856);
+  border: calc(var(--tile-size) * 0.072) solid var(--hint-tile-color);
   border-radius: 50%;
 }
 
